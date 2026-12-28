@@ -54,9 +54,9 @@ function render(canvas,data,index,{angle,tilt,zoom}) {
   ctx.resetTransform();
 }
 
-export default function Terrain({mr}){
+export default function Terrain({mr,fortIndex}){
   const canvas=useRef(null), drag=useRef(null);
-  const [index,pick]=useState(0), [view,set]=useState(initial);
+  const [index,pick]=useState(fortIndex??0), [view,set]=useState(initial);
   const [pixels,loaded]=useState(null),[failure,failed]=useState(false);
   const [slug,en,marathi,lat,lon]=forts[index];
   useEffect(()=>{
@@ -83,9 +83,9 @@ export default function Terrain({mr}){
   const keys={ArrowLeft:[-.2],ArrowRight:[.2],ArrowUp:[0,.1],ArrowDown:[0,-.1],'+':[0,0,.25],'-':[0,0,-.25]};
   const hint=mr?'फिरवण्यासाठी ओढा किंवा बाणांची बटणे वापरा':'Drag to rotate and tilt, or use arrow keys';
   return <div className="terrain">
-    <select aria-label={mr?'किल्ला निवडा':'Choose a fort'} value={index} onChange={e=>{pick(+e.target.value);set(initial)}}>
+    {fortIndex==null&&<select aria-label={mr?'किल्ला निवडा':'Choose a fort'} value={index} onChange={e=>{pick(+e.target.value);set(initial)}}>
       {forts.map(([id,name,local],i)=><option key={id} value={i}>{mr?local:name}</option>)}
-    </select>
+    </select>}
     <div className="coordinates">{lat.toFixed(3)}° N &nbsp; {lon.toFixed(3)}° E</div>
     {pixels ? <canvas ref={canvas} width="760" height="670" tabIndex={0}
       aria-label={(mr?marathi:en)+' · '+hint}
@@ -104,6 +104,6 @@ export default function Terrain({mr}){
       <button onClick={()=>set(initial)}>{mr?'पूर्ववत':'Reset'}</button>
     </div>
     <small>{hint}</small>
-    <a href={'fort-'+slug+'.html'}>{mr?marathi+' किल्ला पहा':'Explore '+en} ↗︎</a>
+    {fortIndex==null?<a href={'fort-'+slug+'.html'}>{mr?marathi+' किल्ला पहा':'Explore '+en} ↗︎</a>:<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen · NASA SRTM ↗︎</a>}
   </div>;
 }
