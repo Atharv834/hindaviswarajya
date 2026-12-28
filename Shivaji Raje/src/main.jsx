@@ -13,6 +13,7 @@ import { FortExhibition, CampaignExhibition, SourceContext } from './museum';
 import './museum.css';
 import Atlas from './Atlas';
 import './heritage.css';
+import {Exhibit,ModelLink} from './exhibits/Exhibit';
 
 const Language = createContext('en');
 const Interaction = createContext(null);
@@ -87,8 +88,9 @@ function Header({lang,setLang}) {
   </header>;
 }
 function Hero(){
+  const lang=useContext(Language);
   return <><section className="hero" id="hero"><div className="hero-copy"><div className="eyebrow"><span/> <T en="THE LIFE · 1630 — 1680" mr="जीवनपट · १६३० — १६८०"/></div><p className="hero-honorific"><T en="Chhatrapati" mr="छत्रपती"/></p><h1><T en={<>Shivaji<br/><em>Maharaj</em></>} mr={<>शिवाजी<br/><em>महाराज</em></>}/></h1><div className="hero-rule"/><p className="hero-tagline"><T en="Founder of Hindavi Swarajya" mr="हिंदवी स्वराज्याचे संस्थापक"/></p><p className="hero-description"><T en="From the Sahyadri hill forts, Chhatrapati Shivaji Maharaj built an independent state whose administration, military organization and maritime ambitions reshaped seventeenth-century western India." mr="सह्याद्रीच्या दुर्गांपासून छत्रपती शिवाजी महाराजांनी स्वतंत्र राज्य उभारले. प्रशासन, लष्करी संघटना आणि सागरी संरक्षण यांमुळे सतराव्या शतकातील पश्चिम भारताचा इतिहास बदलला."/></p><div className="hero-actions"><a className="button-primary" href="#prologue"><T en="Explore His Journey" mr="प्रवास अनुभवा"/><span><BootstrapIcon name="arrow-up-right"/></span></a><a className="text-link" href="timeline.html"><T en="View timeline" mr="कालपट पहा"/> <span><BootstrapIcon name="arrow-right"/></span></a></div></div>
-    <figure className="hero-art"><div className="portrait-frame"><Picture priority src="assets/img/hero-raigad.jpg" alt="Modern painted portrait of Chhatrapati Shivaji Maharaj"/><div className="portrait-label"><span>छत्रपती शिवाजी महाराज</span><span>1630 — 1680</span></div></div></figure></section><ChapterNav/></>;
+    <Exhibit lang={lang} slug="index" portrait={<figure className="hero-art"><div className="portrait-frame"><Picture priority src="assets/img/hero-raigad.jpg" alt="Modern painted portrait of Chhatrapati Shivaji Maharaj"/><div className="portrait-label"><span>छत्रपती शिवाजी महाराज</span><span>1630 — 1680</span></div></div></figure>}/></section><ChapterNav/></>;
 }
 const chapters = [['prologue','The Vision','स्वराज्य'],['birth','Early Life','बालपण'],['torna','The Beginning','सुरुवात'],['building','The Kingdom','राज्यनिर्मिती'],['conflicts','The Conflicts','संघर्ष'],['coronation','The Coronation','राज्याभिषेक']];
 function ChapterNav(){return <nav className="chapters" aria-label="Life chapters">{chapters.map(([id,en,mr],i)=><a key={id} href={`#${id}`}><small>0{i+1}</small><T en={en} mr={mr}/><span><BootstrapIcon name="arrow-up-right"/></span></a>)}</nav>;}
@@ -114,6 +116,7 @@ function Content({node}) {
       <Picture className="artwork-image" src={intro?'curated/pratapgad':'curated/rajgad'}
         alt={lang==='mr' ? (intro?'प्रतापगडाच्या तटावर भगवा ध्वज':'धुक्यातील राजगडाची डोंगरधार')
           : (intro?'Saffron flag above the ramparts of Pratapgad':'The narrow ridge of Rajgad rising through mist')}/>
+      <ModelLink source={intro?"pratapgad":"rajgad"} lang={lang}/>
       <div className="caption-box">{intro
         ? <T en="Pratapgad · The Sahyadri ranges" mr="प्रतापगड · सह्याद्रीच्या रांगा"/>
         : <T en="Rajgad · The ridges of Maval" mr="राजगड · मावळातील डोंगररांगा"/>}</div>
@@ -151,6 +154,10 @@ function Content({node}) {
     props.className=cls+(state.fort===id?' highlighted':'');
   }
   const renderedChildren=children.map((child,i)=><Content key={i} node={child}/>);
+  if (['index','legacy','campaign'].includes(route) && /^(split__image|band__image|navy-ship-img|legacy-photo__image|artifact-item__image) artwork$/.test(cls)) {
+    const source=children.find(child=>child?.tag==='img')?.props.src;
+    renderedChildren.push(<ModelLink key="study" source={source} lang={lang}/>);
+  }
   if(cls.includes('milestone-card')){
     const value=Number(props.id?.split('-')[1]);
     renderedChildren.unshift(<button key="select-year" className="timeline-card__select" aria-pressed={value===state.year} onClick={()=>state.selectYear(value)}>{lang==='mr'?`${value} निवडा`:`Select ${value}`}<span aria-hidden="true"> ↗</span></button>);
@@ -175,7 +182,7 @@ function DocumentContent({data}){
       initialScrollY=null;
     }
   },[]);
-  return <>{slug!=='index'&&<Breadcrumbs slug={slug}/ >}{data.content.map((node,i)=><Content key={i} node={node}/>)}{slug.startsWith('fort-')&&<FortExhibition slug={slug} lang={lang}/ >}{slug==='campaign'&&<CampaignExhibition lang={lang}/ >}{(slug==='letters'||slug==='timeline')&&<SourceContext slug={slug} lang={lang}/ >}<nav className="explore-next" aria-label="Continue exploring"><span className="eyebrow"><T en="CONTINUE EXPLORING" mr="पुढे वाचा"/></span><div className="related-links">{relatedRoutes[slug].map(id=><a key={id} href={`${id}.html`}>{routeNames[id][lang==='mr'?1:0]}<BootstrapIcon name="arrow-up-right"/></a>)}</div></nav><Content node={data.footer}/><MediaCredits/></>;
+  return <>{slug!=='index'&&<Breadcrumbs slug={slug}/ >}{slug!=='index'&&<Exhibit key={slug} slug={slug} lang={lang}/>}{data.content.map((node,i)=><Content key={i} node={node}/>)}{slug.startsWith('fort-')&&<FortExhibition slug={slug} lang={lang}/ >}{slug==='campaign'&&<CampaignExhibition lang={lang}/ >}{(slug==='letters'||slug==='timeline')&&<SourceContext slug={slug} lang={lang}/ >}<nav className="explore-next" aria-label="Continue exploring"><span className="eyebrow"><T en="CONTINUE EXPLORING" mr="पुढे वाचा"/></span><div className="related-links">{relatedRoutes[slug].map(id=><a key={id} href={`${id}.html`}>{routeNames[id][lang==='mr'?1:0]}<BootstrapIcon name="arrow-up-right"/></a>)}</div></nav><Content node={data.footer}/><MediaCredits/></>;
 }
 function Breadcrumbs({slug}){const lang=useContext(Language);const parent=slug.startsWith('fort-')?routeNames.galleries:null;return <nav className="breadcrumbs" aria-label="Breadcrumb"><a href="index.html"><T en="Home" mr="मुख्यपृष्ठ"/></a><span aria-hidden="true">/</span>{parent&&<><a href="galleries.html">{parent[lang==='mr'?1:0]}</a><span aria-hidden="true">/</span></>}<span aria-current="page">{routeNames[slug][lang==='mr'?1:0]}</span></nav>}
 function MediaCredits(){return <details className="media-credits"><summary><T en="About the imagery & image credits" mr="चित्रांविषयी आणि छायाचित्रांचे श्रेय"/></summary><p><T en="Historic scenes are artistic reconstructions. Fort photographs are credited to their photographers below. The site’s original hero portrait is preserved." mr="ऐतिहासिक प्रसंगांची चित्रे कलात्मक पुनर्निर्मिती आहेत. किल्ल्यांच्या छायाचित्रांचे श्रेय खाली दिले आहे. मुख्य चित्र मूळ स्वरूपात जपले आहे."/></p><div className="credits-grid">{Object.entries(credits).map(([id,c])=><div key={id}><span className="media-kind">{c.kind==='generated'?'AI-created illustration':id==='fort-map'?'Topographic relief':c.kind==='diagram'?'Schematic illustration':'Source photograph / artwork'}</span><p><strong>{c.title}</strong></p><p>{c.author}</p>{c.source&&<a href={c.source} target="_blank" rel="noreferrer">Source</a>}{c.license&&<p>{c.licenseUrl?<a href={c.licenseUrl} target="_blank" rel="noreferrer">{c.license}</a>:c.license}</p>}<p>{c.changes}</p></div>)}</div></details>;}
