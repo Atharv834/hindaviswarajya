@@ -99,7 +99,7 @@ export function ReadingProgress({chapters,marathi=false}) {
   return <><div ref={ref} className="reading-progress" aria-hidden="true"/>{chapter&&<a href={`#${chapter[0]}`} className={`reading-chapter ${visible?'is-visible':''}`}><span className="chapter-orbit" aria-hidden="true"/><small>{String(current+1).padStart(2,'0')} / 06</small><span>{chapter[marathi?2:1]}</span></a>}</>;
 }
 
-export function GalleryTile({children,label}){
+export function GalleryTile({children,label,action}){
   const dialog=useRef(null);
   const opener=useRef(null);
   const [selected,setSelected]=useState(null);
@@ -107,5 +107,5 @@ export function GalleryTile({children,label}){
     if(selected){dialog.current?.showModal();const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous;};}
   },[selected]);
   const close=()=>{dialog.current?.close();setSelected(null);requestAnimationFrame(()=>opener.current?.focus());};
-  return <><div className="gallery-tile"><button ref={opener} className="gallery-open" aria-label={`Enlarge ${label}`} onClick={e=>{const img=e.currentTarget.querySelector('img');const full=img.srcset?.split(',').at(-1).trim().split(/\s+/)[0];setSelected({src:full||img.currentSrc,alt:label});}}>{children}<span className="gallery-zoom" aria-hidden="true"><BootstrapIcon name="arrows-angle-expand"/></span></button></div>{selected&&<dialog className="image-dialog" ref={dialog} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}><button className="dialog-close" onClick={close} aria-label="Close image"><BootstrapIcon name="x-lg"/></button><img src={selected.src} alt={selected.alt}/><p>{selected.alt}</p></dialog>}</>;
+  return <><div className="gallery-tile"><button ref={opener} className="gallery-open" onClick={e=>{const img=e.currentTarget.querySelector('img');const full=img.srcset?.split(',').at(-1).trim().split(/\s+/)[0];setSelected({src:full||img.currentSrc,alt:label});}}><span className="gallery-action">{action} </span>{children}<span className="gallery-zoom" aria-hidden="true"><BootstrapIcon name="arrows-angle-expand"/></span></button></div>{selected&&<dialog className="image-dialog" ref={dialog} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}><button className="dialog-close" onClick={close} aria-label="Close image"><BootstrapIcon name="x-lg"/></button><img src={selected.src} alt={selected.alt}/><p>{selected.alt}</p></dialog>}</>;
 }

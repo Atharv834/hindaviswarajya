@@ -86,10 +86,11 @@
     "changes": "Resized and converted to WebP; responsive display cropping. Source-license terms apply to the derivative photographs."
   },
   "fort-map": {
-    "title": "Sahyadri fort network — schematic, not to scale",
+    "title": "Western Maharashtra · elevation relief",
     "kind": "diagram",
-    "author": "Project illustration",
-    "changes": "Schematic illustration, not a surveyed plan or original historical artifact."
+    "author": "Mapzen Terrain Tiles · NASA SRTM, USGS, GMTED, ETOPO1 and other contributors",
+    "source": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+    "changes": "Shaded relief in Web Mercator. Approximate fort locations. The 3D view shows modern terrain with sixfold vertical exaggeration, not reconstructed buildings."
   },
   "ashtapradhan-council": {
     "file": "assets/curated/ashtapradhan-council.png",
