@@ -81,7 +81,15 @@
   .hero-copy {display:contents}
   .hero::before {width:100%;right:0;top:54%}
   .hero h1,.lang-mr .hero h1 {font-size:clamp(33px,10.9vw,67px);line-height:1.25}
+  /* Keep a line-break opportunity between names even with wide fallback glyphs. */
+  .hero h1 {max-width:100%}
   .hero h1 br {display:none}
+  .hero h1 em {display:inline-block}
+  .lang-mr .hero h1 {font-size:clamp(30px,10vw,64px)}
+  .lang-mr .hero h1 em {margin-inline:.12em 0}
+  .lang-mr .page-index :is(.split__panel,.band__panel,.plaque,.hero-description,.chapters a) {
+    min-width:0;max-width:100%;overflow-wrap:anywhere;
+  }
   .hero h1 em {margin-left:.18em}
   .hero-honorific {margin:13px 0 0;font-size:22px}
   .hero-rule {display:none}
@@ -98,9 +106,9 @@
   .language-switch {font-size:12px;padding:2px}
   .language-switch button {padding-inline:6px}
 }
-@media(max-width:370px){
+@media(max-width:420px){
   .brand svg {width:28px;height:28px}
-  .menu-button {font-size:0;gap:0;min-width:32px;justify-content:center}
+  .menu-button {font-size:0;gap:0;min-width:40px;justify-content:center}
   .hero-actions .button-primary,.hero-actions .text-link {font-size:13px;gap:8px}
 }
 

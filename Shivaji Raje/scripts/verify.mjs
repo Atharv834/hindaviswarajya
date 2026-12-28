@@ -46,7 +46,12 @@ for(const slug of Object.keys(manifest)){
   await page.screenshot({path:`test-results/${slug}-mobile.png`,fullPage:true});
   await page.getByRole('button',{name:'मराठी',exact:true}).click();
   assert.equal(await page.locator('html').getAttribute('lang'),'mr');
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${slug}: Marathi overflow`);
+  const overflow = await page.evaluate(()=>{
+    if(document.documentElement.scrollWidth<=innerWidth)return null;
+    const boxes=[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth);
+    return boxes.slice(0,12).map(el=>[el.tagName,el.getAttribute('class'),Math.ceil(el.getBoundingClientRect().right)]);
+  });
+  assert.equal(overflow,null,`${slug}: Marathi overflow ${JSON.stringify(overflow)}`);
   await page.getByRole('button',{name:'EN',exact:true}).click();
   await page.setViewportSize({width:1440,height:1000});
 }
